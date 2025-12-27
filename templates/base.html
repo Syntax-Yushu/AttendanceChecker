@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <meta http-equiv="X-UA-compatible" content='ie-edge'>
+    <link rel='stylesheet' href="{{ url_for('static', filename='css/w3.css') }}">
+    <title>Attendance Checker</title>
+    <style>
+        .real-time-clock {
+            position: absolute;
+            top: 50px; /* Adjust as needed to position below the header */
+            right: 20px; /* Align to the right side */
+            font-weight: bold;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+	<div class="w3-padding w3-margin-bottom" style="text-align: right;">
+            <span id="real-time-clock" class="w3-large w3-text-dimgray"></span>
+        </div>
+    <div class="w3-container w3-padding">
+        {% block content %}
+        {% endblock %}
+        <hr>
+        <div class="w3-center">
+            <!-- &copy; copyright 2024, TANGLAO, Ashley Kyle L. <br> -->
+            &copy; copyright 2024, MAHINAY, Francis Leonard A. & TANGLAO, Ashley Kyle L.
+        </div>
+    </div>
+
+</body>
+<Script>	
+	function updateClock() {
+            const now = new Date();
+            const options = { month: 'numeric', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            const timeString = now.toLocaleString('en-PH', options);
+            document.getElementById('real-time-clock').textContent = timeString;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock()
+		
+		 function goBack() {
+        window.history.back(); 
+    }
+
+</Script>
+</html>

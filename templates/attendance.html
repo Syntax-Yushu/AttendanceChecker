@@ -1,0 +1,101 @@
+<div class="w3-padding w3-blue">
+    <div>
+        <h3 class="pagetitle">{{ pagetitle }}</h3>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: right; gap: 3rem;" class="nav">
+        <a href="/students" id="view-students" class="custom-link">Student List</a>
+        <a href="/viewstudent" id="view-attendance" class="custom-link">Attendance</a>
+        <a href="/addstudent" id="add-student" class="custom-link">Add Student</a>
+        <a href="/logout" id="log" class="custom-link">Logout</a>
+    </div>
+</div>
+
+<style>
+    .nav a {
+        text-decoration: none;
+        font-size: 18px;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .nav a:hover {
+        background-color: #d9534f; /* Red color */
+        color: #fff;
+    }
+
+    #timestamp {
+        text-align: center;
+        margin: 20px 0;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .attendancecard {
+        margin-top: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    table th, table td {
+        padding: 12px 15px;
+        text-align: center;
+        border: 1px solid #ddd;
+    }
+
+    table th {
+        background-color: green;  
+        color: white;
+    }
+
+    table tbody tr {
+        background-color: #ffffff;
+    }
+
+    table tbody tr td {
+        font-size: 16px;
+    }
+</style>
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div id="timestamp" class="w3-right w3-margin-right w3-red"></div>
+
+<div class="details">
+    <div class="attendancecard" style="padding: 0rem 3%;">
+        <table class="attendanceTable w3-table-all">
+            <thead>
+                <tr>
+                    <th>ID Number</th>
+                    <th>Lastname</th>
+                    <th>Firstname</th>
+                    <th>Course</th>
+                    <th>Level</th>
+                    <th class="w3-center">Time Attended</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in data %}
+                    <tr>
+                        <td>{{ record.idno }}</td>
+                        <td>{{ record.lastname }}</td>
+                        <td>{{ record.firstname }}</td>
+                        <td>{{ record.course }}</td>
+                        <td>{{ record.level }}</td>
+                        <td class="w3-center">{{ record.time_attended }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+{% endblock %}

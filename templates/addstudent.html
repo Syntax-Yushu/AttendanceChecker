@@ -1,0 +1,270 @@
+<div class="w3-padding w3-blue"> 
+    <div>
+        <h3 class="pagetitle">{{ pagetitle }}</h3>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: right; gap: 3rem;" class="nav">
+        <a href="/students" id="view-students" class="custom-link">Student List</a>
+        <a href="/viewstudent" id="view-attendance" class="custom-link">Attendance</a>
+        <a href="/addstudent" id="add-student" class="custom-link">Add Student</a>
+        <a href="/logout" id="log" class="custom-link">Logout</a>
+    </div>
+</div>
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .nav {
+        display: flex;
+        align-items: center;
+        justify-content: left;
+        gap: 3rem;
+    }
+
+    .nav a {
+        text-decoration: none;
+        font-size: 18px;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .nav a:hover {
+        background-color: #d9534f; /* Red color */
+        color: #fff;
+    }
+
+    /* Container for the form */
+    .form-container {
+        display: flex;
+        justify-content: space-between;
+        gap: 30px;
+        padding: 2rem 5%;
+        margin-top: 20px;
+    }
+
+    .form-container .half-container {
+        flex: 1;
+    }
+
+    /* Form Card */
+    .form-card {
+        background-color: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid #ddd;
+    }
+
+    .form-card h3 {
+        font-size: 24px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    /* Input field styling */
+    .form-card input[type="text"], .form-card select, .form-card button {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    /* Button styling */
+    .form-card button {
+        background-color: #5bc0de;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .form-card button:hover {
+        background-color: #31b0d5;
+    }
+
+    /* Right-side preview */
+    .right-container {
+        padding: 20px;
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .right-container img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 5px;
+    }
+
+    .right-container table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+
+    .right-container table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+    }
+
+    /* Image styling */
+    .images img {
+        width: 100%;
+    }
+</style>
+<div class="form-container">
+    <div class="half-container">
+        <div class="form-card">
+            <form id="student_form" action="{{ url_for('routes.create_student') }}" method="POST" enctype="multipart/form-data">
+                <div id="my_camera" style="margin:auto;"></div>
+                <div class="w3-margin-bottom">
+                    <label for="idno"><strong>𝗜𝗗𝗡𝗢</strong></label>
+                    <input class="w3-input w3-border" type="text" id="idno" name="idno" required>
+                </div>
+                <div class="w3-margin-bottom">
+                    <label for="lastname"><strong>𝗟𝗔𝗦𝗧𝗡𝗔𝗠𝗘</strong></label>
+                    <input class="w3-input w3-border" type="text" id="lastname" name="lastname" required>
+                </div>
+                <div class="w3-margin-bottom">
+                    <label for="firstname"><strong>𝗙𝗜𝗥𝗦𝗧𝗡𝗔𝗠𝗘</strong></label>
+                    <input class="w3-input w3-border" type="text" id="firstname" name="firstname" required>
+                </div>
+
+                <div class="w3-margin-bottom">
+                    <label for="course"><strong>𝗖𝗢𝗨𝗥𝗦𝗘</strong></label>
+                    <select class="w3-select w3-border" id="course" name="course" required>
+                        <option value="" disabled selected>Choose Option</option>
+                        <option value="BSCS">BSCS</option>
+                        <option value="BSIT">BSIT</option>
+                        <option value="BSHM">BSHM</option>
+                        <option value="BSCRIM">BSCRIM</option>
+                        <option value="BSCPE">BSCPE</option>
+                    </select>
+                </div>
+
+                <div class="w3-margin-bottom">
+                    <label for="level"><strong>𝗟𝗘𝗩𝗘𝗟</strong></label>
+                    <select class="w3-select w3-border" id="level" name="level" required>
+                        <option value="" disabled selected>Choose Option</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+                <input type="hidden" name="image_data" id="image_data">
+                <button type="button" class="w3-button w3-blue w3-margin-bottom" onclick="takeSnapshot()" id="snap_button">SNAP</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="half-container right-container">
+        <div id="snapshot_results">
+            <div class="images" style="display: flex;">
+                <img id="captured_image">
+                <img id="qr_code">
+            </div>
+            <table class="w3-table-all">
+                <tr>
+                    <td>IDNO</td>
+                    <td>
+                        <div id="my_idno"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>LASTNAME</td>
+                    <td>
+                        <div id="my_lastname"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>FIRSTNAME</td>
+                    <td>
+                        <div id="my_firstname"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>COURSE</td>
+                    <td>
+                        <div id="my_course"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>LEVEL</td>
+                    <td>
+                        <div id="my_level"></div>
+                    </td>
+                </tr>
+            </table>
+            <div style="display:flex; justify-content:center; align-items:bottom; margin-top: 20px; gap: 10px;">
+                <button type="submit" form="student_form" class="w3-button w3-green">SAVE</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/webcam.min.js') }}"></script>
+
+<script>
+    Webcam.set({
+        width: 300,
+        height: 250,
+        image_format: 'jpeg',
+        fps: 60,
+        flip_horiz: true,
+        png_quality: 90
+    });
+
+    Webcam.attach('#my_camera');
+
+    function takeSnapshot() {
+        const idno = document.getElementById('idno').value;
+        const lastname = document.getElementById('lastname').value;
+        const firstname = document.getElementById('firstname').value;
+        const course = document.getElementById('course').value;
+        const level = document.getElementById('level').value;
+
+        if (!idno || !lastname || !firstname || !course || !level) {
+            alert("Please fill in all the fields before taking a snapshot.");
+            return;
+        }
+
+        Webcam.snap((data_uri) => {
+            document.getElementById('captured_image').src = data_uri;
+            document.getElementById('my_idno').textContent = idno;
+            document.getElementById('my_lastname').textContent = lastname;
+            document.getElementById('my_firstname').textContent = firstname;
+            document.getElementById('my_course').textContent = course;
+            document.getElementById('my_level').textContent = level;
+
+            document.getElementById('image_data').value = data_uri;
+
+            const qrData = { idno, lastname, firstname, course, level };
+
+            fetch('/generate_qr', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(qrData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.qr_path) {
+                    document.getElementById('qr_code').src = data.qr_path;
+                } else {
+                    alert('Error generating QR code.');
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Error generating QR code.');
+            });
+        });
+    }
+</script>
+
+{% endblock %}

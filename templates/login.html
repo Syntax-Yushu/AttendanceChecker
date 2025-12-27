@@ -1,0 +1,25 @@
+<div class="w3-container w3-blue">
+    <h3 class="pagetitle">{{ pagetitle }}</h3>
+</div>
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="w3-card-4 w3-animate-top w3-container w3-padding" style="width:50%;margin:auto">
+    <form method="POST" action="{{ url_for('routes.user_login') }}" id="loginForm">
+		<p>
+			<label>𝐔𝐒𝐄𝐑𝐍𝐀𝐌𝐄</label>
+			<input type="text" name="username" class="w3-input w3-border">
+		</p>
+		<p>
+			<label>𝐏𝐀𝐒𝐒𝐖𝐎𝐑𝐃</label>
+			<input type="password" name="password" class="w3-input w3-border">
+		</p>
+		<p>
+			<input type="submit" value="𝗟𝗢𝗚𝗜𝗡" class="w3-button w3-blue w3-right">
+		</p>
+    </form>
+</div>
+
+{% endblock %}
