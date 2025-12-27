@@ -1,258 +1,547 @@
-<div class="w3-padding w3-blue">
-    <div>
-        <h3 class="pagetitle">{{ pagetitle }}</h3>
-    </div>
-    <div style="display: flex; align-items: center; justify-content: right; gap: 3rem;" class="nav">
-        <a href="/students" id="view-students" class="custom-link">Student List</a>
-        <a href="/viewstudent" id="view-attendance" class="custom-link">Attendance</a>
-        <a href="/addstudent" id="add-student" class="custom-link">Add Student</a>
-        <a href="/logout" id="log" class="custom-link">Logout</a>
-    </div>
-</div>
+{% extends 'base.html' %}
+
+{% block content %}
 
 <style>
-    .nav {
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .page-header h2 {
+        margin: 0;
+        font-size: 1.8rem;
+    }
+
+    .page-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.95;
+    }
+
+    .add-student-btn {
+        background-color: rgba(255,255,255,0.3);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border: 2px solid white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .add-student-btn:hover {
+        background-color: white;
+        color: #667eea;
+    }
+
+    .controls-section {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .search-box {
+        flex: 1;
+        min-width: 250px;
         display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 3rem;
+        gap: 0.5rem;
+        background-color: #f5f5f5;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s;
     }
 
-    .nav a {
-        text-decoration: none;
-        font-size: 18px;
+    .search-box:focus-within {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .search-box input {
+        flex: 1;
+        border: none;
+        background: none;
+        outline: none;
+        font-size: 1rem;
+    }
+
+    .filter-group {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.6rem 1.2rem;
+        border: 2px solid #ddd;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+        background-color: #667eea;
         color: white;
-        padding: 10px 20px;
-        border-radius: 5px;
-        transition: background-color 0.3s ease, color 0.3s ease;
+        border-color: #667eea;
     }
 
-    .nav a:hover {
-        background-color: #d9534f; 
-        color: #fff;
+    .students-table {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
 
-    #timestamp {
-        text-align: center;
-        margin: 20px 0;
-        font-size: 18px;
-        font-weight: bold;
-    }
-
-    #main_container {
-        width: 100%;
-    }
-
-    table {
+    .students-table table {
         width: 100%;
         border-collapse: collapse;
-        margin: 20px 0;
-        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        margin: 0;
     }
 
-    table th, table td {
-        padding: 12px 15px;
-        text-align: center;
-        border: 1px solid #ddd;
-    }
-
-    table th {
-        background-color: #f44336;
-        color: #fff;
-    }
-
-    table tbody tr:hover {
-        background-color: #f1f1f1;
+    .students-table th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
         cursor: pointer;
+        user-select: none;
+        transition: background 0.3s;
     }
 
-    table tbody tr td {
-        font-size: 16px;
+    .students-table th:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
     }
 
-    .alert-content {
+    .students-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .students-table tbody tr {
+        transition: all 0.3s;
+    }
+
+    .students-table tbody tr:hover {
+        background-color: #f9f9f9;
+    }
+
+    .student-id {
+        font-weight: 600;
+        color: #667eea;
+    }
+
+    .course-badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
         text-align: center;
     }
 
-    .alert-buttons {
+    .course-bscs { background-color: #e3f2fd; color: #1976d2; }
+    .course-bsit { background-color: #f3e5f5; color: #7b1fa2; }
+    .course-bshm { background-color: #e0f2f1; color: #00796b; }
+    .course-bscrim { background-color: #fce4ec; color: #c2185b; }
+    .course-bscpe { background-color: #fff3e0; color: #e65100; }
+
+    .action-buttons {
         display: flex;
-        justify-content: center;
-        gap: 1rem;
-        margin-top: 10px;
+        gap: 0.5rem;
     }
 
-    #customAlert {
-        display: none;
+    .action-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.9rem;
+    }
+
+    .edit-btn {
+        background-color: #ffc107;
+        color: white;
+    }
+
+    .edit-btn:hover {
+        background-color: #e0a800;
+        transform: translateY(-2px);
     }
 
     .delete-btn {
-        padding: 8px 16px;
-        background-color: #00FFFF;
+        background-color: #dc3545;
         color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background-color 0.3s;
     }
 
     .delete-btn:hover {
         background-color: #c82333;
+        transform: translateY(-2px);
     }
 
-    .confirm-btn {
-        padding: 8px 16px;
-        background-color: #28a745;
+    .qr-btn {
+        background-color: #17a2b8;
         color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background-color 0.3s;
     }
 
-    .confirm-btn:hover {
-        background-color: #218838;
+    .qr-btn:hover {
+        background-color: #138496;
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #999;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    /* Modal Styles */
+    .edit-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .edit-modal.show {
+        display: flex;
+    }
+
+    .modal-content {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #999;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: #333;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 0.7rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .modal-btn {
+        flex: 1;
+        padding: 0.7rem;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .save-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .save-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
     }
 
     .cancel-btn {
-        padding: 8px 16px;
-        background-color: #007bff;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background-color 0.3s;
+        background: #f0f0f0;
+        color: #333;
     }
 
     .cancel-btn:hover {
-        background-color: #0069d9;
+        background: #e0e0e0;
     }
-	
-	.edit-btn {
-    padding: 8px 16px;
-    background-color: #ffc107;  /* Yellow color */
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    margin-left: 10px; /* To separate the buttons */
-	}
 
-	.edit-btn:hover {
-    background-color: #e0a800;
-	}
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
 
+        .add-student-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .controls-section {
+            flex-direction: column;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        .students-table {
+            overflow-x: auto;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
 </style>
 
-{% extends 'base.html' %}
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h2><i class="fas fa-users"></i> Student List</h2>
+        <p>Manage all students in the system</p>
+    </div>
+    <a href="/addstudent" class="add-student-btn">
+        <i class="fas fa-user-plus"></i> Add New Student
+    </a>
+</div>
 
-{% block content %}
-<div class="w3-container w3-padding">
-    <table class="w3-table-all">
+<!-- Controls Section -->
+<div class="controls-section">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Search by name or ID..."
+            onkeyup="filterTable()"
+        >
+    </div>
+    <div class="filter-group">
+        <button class="filter-btn active" onclick="filterByCourse('all')">All</button>
+        <button class="filter-btn" onclick="filterByCourse('BSCS')">BSCS</button>
+        <button class="filter-btn" onclick="filterByCourse('BSIT')">BSIT</button>
+        <button class="filter-btn" onclick="filterByCourse('BSHM')">BSHM</button>
+        <button class="filter-btn" onclick="filterByCourse('BSCRIM')">BSCRIM</button>
+        <button class="filter-btn" onclick="filterByCourse('BSCPE')">BSCPE</button>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="students-table">
+    {% if students %}
+    <table id="studentsTable">
         <thead>
-            <tr id="tr1">
-                <th>IDNO</th>
-                <th>Lastname</th>
-                <th>Firstname</th>
-                <th>Course</th>
-                <th>Level</th>
-                <th>Action</th>
+            <tr>
+                <th onclick="sortTable(0)"><i class="fas fa-sort"></i> ID NO</th>
+                <th onclick="sortTable(1)"><i class="fas fa-sort"></i> Last Name</th>
+                <th onclick="sortTable(2)"><i class="fas fa-sort"></i> First Name</th>
+                <th onclick="sortTable(3)"><i class="fas fa-sort"></i> Course</th>
+                <th onclick="sortTable(4)"><i class="fas fa-sort"></i> Level</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for student in students %}
-            <tr id="tr2">
-                <td id="idno">{{ student['idno'] }}</td>
-                <td>{{ student["lastname"] }}</td>
-                <td>{{ student["firstname"] }}</td>
-                <td>{{ student["course"] }}</td>
-                <td class="level-{{ student['level'] }}">{{ student["level"] }}</td>
+            <tr class="student-row" data-course="{{ student['course'].upper() }}">
+                <td class="student-id">{{ student['idno'] }}</td>
+                <td>{{ student['lastname'] }}</td>
+                <td>{{ student['firstname'] }}</td>
                 <td>
-                    <button class="delete-btn" onclick="confirmDeletion('{{ student['idno'] }}')">
-                        Delete
-                    </button>
-                    <button class="edit-btn" onclick="editStudent('{{ student['idno'] }}', '{{ student['lastname'] }}', '{{ student['firstname'] }}', '{{ student['course'] }}', '{{ student['level'] }}')">
-                        Edit
-                    </button>
+                    <span class="course-badge course-{{ student['course'].lower() }}">
+                        {{ student['course'] }}
+                    </span>
+                </td>
+                <td>{{ student['level'] }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="action-btn edit-btn" onclick="editStudent('{{ student['idno'] }}', '{{ student['lastname'] }}', '{{ student['firstname'] }}', '{{ student['course'] }}', '{{ student['level'] }}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="action-btn delete-btn" onclick="confirmDeletion('{{ student['idno'] }}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                        <button class="action-btn qr-btn" onclick="viewQRCode('{{ student['idno'] }}')">
+                            <i class="fas fa-qrcode"></i> QR
+                        </button>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h3>No Students Found</h3>
+        <p><a href="/addstudent" style="color: #667eea; text-decoration: none;">Add the first student</a></p>
+    </div>
+    {% endif %}
 </div>
 
-<div class="w3-modal" id="studentEditModal" style="display:none">
-    <div class="w3-modal-content w3-animate-top">
-        <div class="w3-container w3-blue">
-            <h3>Edit Student</h3>
-            <span class="w3-button w3-display-topright" onclick="document.getElementById('studentEditModal').style.display='none'">&times;</span>
+<!-- Edit Modal -->
+<div class="edit-modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span><i class="fas fa-user-edit"></i> Edit Student</span>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
         </div>
-        <div class="w3-container w3-padding">
-            <form id="updateStudentForm" method="POST" action="/updatestudent">
-                <p>
-                    <label for="editIdno">IDNO</label>
-                    <input type="text" name="idno" class="w3-input" id="editIdno" readonly>
-                </p>
-                <p>
-                    <label for="editLastname">Lastname</label>
-                    <input type="text" name="lastname" class="w3-input" id="editLastname" required>
-                </p>
-                <p>
-                    <label for="editFirstname">Firstname</label>
-                    <input type="text" name="firstname" class="w3-input" id="editFirstname" required>
-                </p>
-                <p>
-                    <label for="editCourse">Course</label>
-                    <select name="course" class="w3-select w3-border" id="editCourse" required>
-                        <option value="" disabled selected>Choose Option</option>
-                        <option value="BSCS">BSCS</option>
-                        <option value="BSIT">BSIT</option>
-                        <option value="BSHM">BSHM</option>
-                        <option value="BSCRIM">BSCRIM</option>
-                        <option value="BSCPE">BSCPE</option>
-                    </select>
-                </p>
-                <p>
-                    <label for="editLevel">Level</label>
-                    <select name="level" class="w3-select w3-border" id="editLevel" required>
-                        <option value="" disabled selected>Choose Option</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                    </select>
-                </p>
-                <p>
-                    <input type="submit" value="Save" class="w3-input w3-green">
-                </p>
-            </form>
-        </div>
+        <form id="updateStudentForm" method="POST" action="/updatestudent">
+            <div class="form-group">
+                <label>Student ID</label>
+                <input type="text" id="editIdno" name="idno" readonly>
+            </div>
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="editLastname" name="lastname" required>
+            </div>
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="editFirstname" name="firstname" required>
+            </div>
+            <div class="form-group">
+                <label>Course</label>
+                <select id="editCourse" name="course" required>
+                    <option value="BSCS">BSCS</option>
+                    <option value="BSIT">BSIT</option>
+                    <option value="BSHM">BSHM</option>
+                    <option value="BSCRIM">BSCRIM</option>
+                    <option value="BSCPE">BSCPE</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Level</label>
+                <select id="editLevel" name="level" required>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button type="submit" class="modal-btn save-btn">Save Changes</button>
+                <button type="button" class="modal-btn cancel-btn" onclick="closeModal()">Cancel</button>
+            </div>
+        </form>
     </div>
 </div>
 
-<form id="deleteForm" method="POST" action="/delete_user">
+<!-- Delete Form -->
+<form id="deleteForm" method="POST" action="/delete_user" style="display:none;">
     <input type="hidden" id="deleteIdNo" name="idno">
 </form>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
+    let currentFilter = 'all';
+    let sortDirection = {};
+
     function editStudent(idno, lastname, firstname, course, level) {
-        document.getElementById('studentEditModal').style.display = 'block';
         document.getElementById('editIdno').value = idno;
         document.getElementById('editLastname').value = lastname;
         document.getElementById('editFirstname').value = firstname;
         document.getElementById('editCourse').value = course;
         document.getElementById('editLevel').value = level;
+        document.getElementById('editModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('editModal').classList.remove('show');
     }
 
     function confirmDeletion(idno) {
         Swal.fire({
-            title: 'Are you sure?',
-            text: 'Do you want to delete this student?',
+            title: 'Delete Student?',
+            text: 'This action cannot be undone.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#28a745',
-            cancelButtonColor: '#dc3545',
-            confirmButtonText: 'Yes, delete it!',
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, Delete',
             cancelButtonText: 'Cancel'
         }).then((result) => {
             if (result.isConfirmed) {
@@ -262,6 +551,59 @@
         });
     }
 
+    function filterTable() {
+        const searchInput = document.getElementById('searchInput').value.toLowerCase();
+        const table = document.getElementById('studentsTable');
+        const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+        Array.from(rows).forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const course = row.getAttribute('data-course');
+            const courseMatch = (currentFilter === 'all' || course === currentFilter);
+            const searchMatch = text.includes(searchInput);
+            row.style.display = (courseMatch && searchMatch) ? '' : 'none';
+        });
+    }
+
+    function filterByCourse(course) {
+        currentFilter = course;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        filterTable();
+    }
+
+    function sortTable(columnIndex) {
+        const table = document.getElementById('studentsTable');
+        const tbody = table.getElementsByTagName('tbody')[0];
+        const rows = Array.from(tbody.getElementsByTagName('tr'));
+        
+        const direction = sortDirection[columnIndex] = !sortDirection[columnIndex];
+
+        rows.sort((a, b) => {
+            const aValue = a.getElementsByTagName('td')[columnIndex].textContent.trim();
+            const bValue = b.getElementsByTagName('td')[columnIndex].textContent.trim();
+            const comparison = aValue.localeCompare(bValue);
+            return direction ? comparison : -comparison;
+        });
+
+        rows.forEach(row => tbody.appendChild(row));
+    }
+
+    function viewQRCode(idno) {
+        Swal.fire({
+            title: 'Student QR Code',
+            html: `<img src="/static/images/qrcode/${idno}.svg" style="max-width: 300px; width: 100%;">`,
+            icon: 'info',
+            confirmButtonColor: '#667eea'
+        });
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('editModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // Prevent back button
     (function () {
         if (window.history && window.history.pushState) {
             window.history.pushState(null, null, window.location.href);
@@ -271,6 +613,6 @@
         }
     })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 {% endblock %}
 

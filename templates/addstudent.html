@@ -1,224 +1,448 @@
-<div class="w3-padding w3-blue"> 
-    <div>
-        <h3 class="pagetitle">{{ pagetitle }}</h3>
-    </div>
-    <div style="display: flex; align-items: center; justify-content: right; gap: 3rem;" class="nav">
-        <a href="/students" id="view-students" class="custom-link">Student List</a>
-        <a href="/viewstudent" id="view-attendance" class="custom-link">Attendance</a>
-        <a href="/addstudent" id="add-student" class="custom-link">Add Student</a>
-        <a href="/logout" id="log" class="custom-link">Logout</a>
-    </div>
-</div>
 {% extends 'base.html' %}
 
 {% block content %}
+
 <style>
-    .nav {
-        display: flex;
-        align-items: center;
-        justify-content: left;
-        gap: 3rem;
-    }
-
-    .nav a {
-        text-decoration: none;
-        font-size: 18px;
+    .add-student-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
-        padding: 10px 20px;
-        border-radius: 5px;
-        transition: background-color 0.3s ease, color 0.3s ease;
-    }
-
-    .nav a:hover {
-        background-color: #d9534f; /* Red color */
-        color: #fff;
-    }
-
-    /* Container for the form */
-    .form-container {
-        display: flex;
-        justify-content: space-between;
-        gap: 30px;
-        padding: 2rem 5%;
-        margin-top: 20px;
-    }
-
-    .form-container .half-container {
-        flex: 1;
-    }
-
-    /* Form Card */
-    .form-card {
-        background-color: white;
-        padding: 30px;
+        padding: 2rem;
         border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        border: 1px solid #ddd;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .add-student-header h2 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.8rem;
+    }
+
+    .add-student-header p {
+        margin: 0;
+        opacity: 0.95;
+    }
+
+    .form-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
 
     .form-card h3 {
-        font-size: 24px;
-        margin-bottom: 20px;
+        color: #667eea;
+        margin-bottom: 1.5rem;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group input:invalid {
+        border-color: #dc3545;
+    }
+
+    .form-group .error-text {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        display: none;
+    }
+
+    .form-group input:invalid ~ .error-text {
+        display: block;
+    }
+
+    .camera-section {
+        background: #f9f9f9;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+        border: 2px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 320px;
+    }
+
+    #my_camera {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        display: block;
+    }
+    
+    #my_camera video {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 0.8rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .snap-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .snap-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .snap-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Preview Section */
+    .preview-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
         text-align: center;
     }
 
-    /* Input field styling */
-    .form-card input[type="text"], .form-card select, .form-card button {
-        width: 100%;
-        padding: 12px;
-        margin: 10px 0;
-        border-radius: 5px;
-        border: 1px solid #ccc;
-        font-size: 16px;
+    .preview-card h3 {
+        color: #667eea;
+        margin-bottom: 1.5rem;
+        font-size: 1.3rem;
     }
 
-    /* Button styling */
-    .form-card button {
-        background-color: #5bc0de;
-        color: white;
-        border: none;
-        cursor: pointer;
-        transition: background-color 0.3s ease;
+    .preview-images {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
     }
 
-    .form-card button:hover {
-        background-color: #31b0d5;
+    .image-container {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f9f9f9;
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    /* Right-side preview */
-    .right-container {
-        padding: 20px;
-        background-color: white;
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    .right-container img {
+    .preview-images img {
         max-width: 100%;
         height: auto;
-        border-radius: 5px;
+        max-height: 300px;
     }
 
-    .right-container table {
+    .preview-table {
+        text-align: left;
+        margin-bottom: 1.5rem;
+    }
+
+    .preview-table table {
         width: 100%;
-        margin-top: 20px;
         border-collapse: collapse;
     }
 
-    .right-container table td {
-        padding: 10px;
-        border: 1px solid #ddd;
+    .preview-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #eee;
     }
 
-    /* Image styling */
-    .images img {
+    .preview-table td:first-child {
+        font-weight: 600;
+        color: #667eea;
+        width: 35%;
+        background: #f9f9f9;
+    }
+
+    .submit-btn {
         width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+    }
+
+    .submit-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .success-message {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+        display: none;
+    }
+
+    .info-box {
+        background: #e7f3ff;
+        border-left: 4px solid #667eea;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+        color: #0c5460;
+    }
+
+    @media (max-width: 1024px) {
+        .form-wrapper {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
-<div class="form-container">
-    <div class="half-container">
-        <div class="form-card">
-            <form id="student_form" action="{{ url_for('routes.create_student') }}" method="POST" enctype="multipart/form-data">
-                <div id="my_camera" style="margin:auto;"></div>
-                <div class="w3-margin-bottom">
-                    <label for="idno"><strong>𝗜𝗗𝗡𝗢</strong></label>
-                    <input class="w3-input w3-border" type="text" id="idno" name="idno" required>
-                </div>
-                <div class="w3-margin-bottom">
-                    <label for="lastname"><strong>𝗟𝗔𝗦𝗧𝗡𝗔𝗠𝗘</strong></label>
-                    <input class="w3-input w3-border" type="text" id="lastname" name="lastname" required>
-                </div>
-                <div class="w3-margin-bottom">
-                    <label for="firstname"><strong>𝗙𝗜𝗥𝗦𝗧𝗡𝗔𝗠𝗘</strong></label>
-                    <input class="w3-input w3-border" type="text" id="firstname" name="firstname" required>
-                </div>
 
-                <div class="w3-margin-bottom">
-                    <label for="course"><strong>𝗖𝗢𝗨𝗥𝗦𝗘</strong></label>
-                    <select class="w3-select w3-border" id="course" name="course" required>
-                        <option value="" disabled selected>Choose Option</option>
-                        <option value="BSCS">BSCS</option>
-                        <option value="BSIT">BSIT</option>
-                        <option value="BSHM">BSHM</option>
-                        <option value="BSCRIM">BSCRIM</option>
-                        <option value="BSCPE">BSCPE</option>
-                    </select>
-                </div>
+<!-- Header -->
+<div class="add-student-header">
+    <h2><i class="fas fa-user-plus"></i> Add New Student</h2>
+    <p>Register a new student in the system with photo and QR code</p>
+</div>
 
-                <div class="w3-margin-bottom">
-                    <label for="level"><strong>𝗟𝗘𝗩𝗘𝗟</strong></label>
-                    <select class="w3-select w3-border" id="level" name="level" required>
-                        <option value="" disabled selected>Choose Option</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                    </select>
-                </div>
-                <input type="hidden" name="image_data" id="image_data">
-                <button type="button" class="w3-button w3-blue w3-margin-bottom" onclick="takeSnapshot()" id="snap_button">SNAP</button>
-            </form>
+<!-- Main Content -->
+<div class="form-wrapper">
+    <!-- Form Section -->
+    <div class="form-card">
+        <h3><i class="fas fa-form"></i> Student Information</h3>
+        
+        <div class="info-box">
+            <i class="fas fa-info-circle"></i> Fill all fields, take a photo, and submit to register the student.
         </div>
+
+        <form id="student_form" action="{{ url_for('routes.create_student') }}" method="POST" enctype="multipart/form-data">
+            <!-- Camera -->
+            <div class="camera-section">
+                <div id="my_camera"></div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn snap-btn" id="snap_button" onclick="takeSnapshot()">
+                    <i class="fas fa-camera"></i> Take Photo
+                </button>
+            </div>
+
+            <!-- Form Fields -->
+            <div class="form-group">
+                <label for="idno"><i class="fas fa-id-card"></i> Student ID</label>
+                <input 
+                    type="text" 
+                    id="idno" 
+                    name="idno" 
+                    placeholder="e.g., 202101234"
+                    required
+                >
+                <div class="error-text">Please enter a valid student ID</div>
+            </div>
+
+            <div class="form-group">
+                <label for="lastname"><i class="fas fa-user"></i> Last Name</label>
+                <input 
+                    type="text" 
+                    id="lastname" 
+                    name="lastname" 
+                    placeholder="e.g., Doe"
+                    required
+                >
+                <div class="error-text">Please enter a last name</div>
+            </div>
+
+            <div class="form-group">
+                <label for="firstname"><i class="fas fa-user"></i> First Name</label>
+                <input 
+                    type="text" 
+                    id="firstname" 
+                    name="firstname" 
+                    placeholder="e.g., John"
+                    required
+                >
+                <div class="error-text">Please enter a first name</div>
+            </div>
+
+            <div class="form-group">
+                <label for="course"><i class="fas fa-book"></i> Course</label>
+                <select id="course" name="course" required>
+                    <option value="" disabled selected>Select a course</option>
+                    <option value="BSCS">BS Computer Science (BSCS)</option>
+                    <option value="BSIT">BS Information Technology (BSIT)</option>
+                    <option value="BSHM">BS Hospitality Management (BSHM)</option>
+                    <option value="BSCRIM">BS Criminology (BSCRIM)</option>
+                    <option value="BSCPE">BS Civil Engineering (BSCPE)</option>
+                </select>
+                <div class="error-text">Please select a course</div>
+            </div>
+
+            <div class="form-group">
+                <label for="level"><i class="fas fa-graduation-cap"></i> Year Level</label>
+                <select id="level" name="level" required>
+                    <option value="" disabled selected>Select year level</option>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                </select>
+                <div class="error-text">Please select a year level</div>
+            </div>
+
+            <input type="hidden" name="image_data" id="image_data">
+        </form>
     </div>
 
-    <div class="half-container right-container">
-        <div id="snapshot_results">
-            <div class="images" style="display: flex;">
-                <img id="captured_image">
-                <img id="qr_code">
+    <!-- Preview Section -->
+    <div class="preview-card">
+        <h3><i class="fas fa-eye"></i> Preview</h3>
+
+        <!-- Images -->
+        <div class="preview-images">
+            <div>
+                <div style="margin-bottom: 0.5rem; color: #666; font-size: 0.9rem;">Student Photo</div>
+                <div class="image-container">
+                    <img id="captured_image" style="display: none;">
+                    <div id="no-photo" style="color: #999; text-align: center;">No photo yet</div>
+                </div>
             </div>
-            <table class="w3-table-all">
-                <tr>
-                    <td>IDNO</td>
-                    <td>
-                        <div id="my_idno"></div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>LASTNAME</td>
-                    <td>
-                        <div id="my_lastname"></div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>FIRSTNAME</td>
-                    <td>
-                        <div id="my_firstname"></div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>COURSE</td>
-                    <td>
-                        <div id="my_course"></div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>LEVEL</td>
-                    <td>
-                        <div id="my_level"></div>
-                    </td>
-                </tr>
-            </table>
-            <div style="display:flex; justify-content:center; align-items:bottom; margin-top: 20px; gap: 10px;">
-                <button type="submit" form="student_form" class="w3-button w3-green">SAVE</button>
+            <div>
+                <div style="margin-bottom: 0.5rem; color: #666; font-size: 0.9rem;">QR Code</div>
+                <div class="image-container">
+                    <img id="qr_code" style="display: none;">
+                    <div id="no-qr" style="color: #999; text-align: center;">QR code will be generated</div>
+                </div>
             </div>
         </div>
+
+        <!-- Preview Data -->
+        <div class="preview-table">
+            <table>
+                <tr>
+                    <td>Student ID</td>
+                    <td id="my_idno">-</td>
+                </tr>
+                <tr>
+                    <td>Last Name</td>
+                    <td id="my_lastname">-</td>
+                </tr>
+                <tr>
+                    <td>First Name</td>
+                    <td id="my_firstname">-</td>
+                </tr>
+                <tr>
+                    <td>Course</td>
+                    <td id="my_course">-</td>
+                </tr>
+                <tr>
+                    <td>Year Level</td>
+                    <td id="my_level">-</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" form="student_form" class="submit-btn" id="submit-btn" disabled>
+            <i class="fas fa-save"></i> Save Student
+        </button>
     </div>
 </div>
 
 <script src="{{ url_for('static', filename='js/webcam.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
+    let photoTaken = false;
+    let qrGenerated = false;
+
     Webcam.set({
-        width: 300,
-        height: 250,
+        width: 400,
+        height: 300,
         image_format: 'jpeg',
-        fps: 60,
+        fps: 30,
         flip_horiz: true,
         png_quality: 90
     });
 
     Webcam.attach('#my_camera');
+
+    function updateSubmitButton() {
+        const idno = document.getElementById('idno').value;
+        const lastname = document.getElementById('lastname').value;
+        const firstname = document.getElementById('firstname').value;
+        const course = document.getElementById('course').value;
+        const level = document.getElementById('level').value;
+        const submitBtn = document.getElementById('submit-btn');
+
+        const allFilled = idno && lastname && firstname && course && level && photoTaken && qrGenerated;
+        submitBtn.disabled = !allFilled;
+    }
+
+    // Add event listeners to update button state
+    document.getElementById('idno').addEventListener('change', updateSubmitButton);
+    document.getElementById('lastname').addEventListener('change', updateSubmitButton);
+    document.getElementById('firstname').addEventListener('change', updateSubmitButton);
+    document.getElementById('course').addEventListener('change', updateSubmitButton);
+    document.getElementById('level').addEventListener('change', updateSubmitButton);
 
     function takeSnapshot() {
         const idno = document.getElementById('idno').value;
@@ -228,12 +452,23 @@
         const level = document.getElementById('level').value;
 
         if (!idno || !lastname || !firstname || !course || !level) {
-            alert("Please fill in all the fields before taking a snapshot.");
+            Swal.fire({
+                icon: 'warning',
+                title: 'Incomplete Form',
+                text: 'Please fill in all fields before taking a photo.',
+                confirmButtonColor: '#667eea'
+            });
             return;
         }
 
         Webcam.snap((data_uri) => {
-            document.getElementById('captured_image').src = data_uri;
+            // Show photo
+            const img = document.getElementById('captured_image');
+            img.src = data_uri;
+            img.style.display = 'block';
+            document.getElementById('no-photo').style.display = 'none';
+
+            // Update preview
             document.getElementById('my_idno').textContent = idno;
             document.getElementById('my_lastname').textContent = lastname;
             document.getElementById('my_firstname').textContent = firstname;
@@ -242,29 +477,61 @@
 
             document.getElementById('image_data').value = data_uri;
 
-            const qrData = { idno, lastname, firstname, course, level };
+            photoTaken = true;
+
+            // Generate QR code
+            const qrData = { idno };
 
             fetch('/generate_qr', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(qrData)
             })
             .then(response => response.json())
             .then(data => {
                 if (data.qr_path) {
-                    document.getElementById('qr_code').src = data.qr_path;
+                    const qrImg = document.getElementById('qr_code');
+                    qrImg.src = data.qr_path;
+                    qrImg.style.display = 'block';
+                    document.getElementById('no-qr').style.display = 'none';
+                    qrGenerated = true;
+                    updateSubmitButton();
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Photo Captured!',
+                        text: 'QR code has been generated. Review and submit.',
+                        confirmButtonColor: '#667eea',
+                        timer: 2000
+                    });
                 } else {
-                    alert('Error generating QR code.');
+                    throw new Error('Failed to generate QR code');
                 }
             })
             .catch(error => {
                 console.error(error);
-                alert('Error generating QR code.');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Failed to generate QR code. Please try again.',
+                    confirmButtonColor: '#667eea'
+                });
             });
         });
     }
+
+    // Form submission
+    document.getElementById('student_form').addEventListener('submit', function(e) {
+        if (!photoTaken || !qrGenerated) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'warning',
+                title: 'Photo Required',
+                text: 'Please take a photo before submitting.',
+                confirmButtonColor: '#667eea'
+            });
+        }
+    });
 </script>
 
 {% endblock %}

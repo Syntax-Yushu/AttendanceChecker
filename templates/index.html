@@ -3,14 +3,93 @@
 {% block content %}
 
 <style>
+    .welcome-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .welcome-section h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-section p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+
+    .instructions {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        border-left: 5px solid #667eea;
+    }
+
+    .instructions h3 {
+        color: #667eea;
+        margin-bottom: 1rem;
+    }
+
+    .instructions ol {
+        margin-left: 1.5rem;
+    }
+
+    .instructions li {
+        margin: 0.5rem 0;
+        color: #555;
+    }
+
+    .scanner-wrapper {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+    }
+
     .scanner-container {
         text-align: center;
     }
 
+    .scanner-status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        font-weight: 500;
+        color: #28a745;
+    }
+
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: #28a745;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
     #reader {
-        width: 400px;
-        height: 300px;
+        width: 100%;
+        max-width: 500px;
+        height: 400px;
         margin: 0 auto;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transform: scaleX(-1);
     }
 
     .result-modal {
@@ -22,11 +101,23 @@
         z-index: 1000;
         background: white;
         padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        border-radius: 15px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
         text-align: center;
-        width: 400px;
-        max-width: 100%;
+        width: 90%;
+        max-width: 500px;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translate(-50%, -50%) scale(0.95);
+            opacity: 0;
+        }
+        to {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
     }
 
     .modal-overlay {
@@ -36,34 +127,50 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.6);
         z-index: 999;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .result-modal h3 {
+        color: #667eea;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
     }
 
     .modal-footer {
-        text-align: right;
+        text-align: center;
+        margin-top: 1.5rem;
     }
 
     .modal-footer button {
-        padding: 10px 15px;
-        background-color: #4CAF50;
+        padding: 10px 20px;
+        background-color: #667eea;
         color: white;
         border: none;
         border-radius: 5px;
         cursor: pointer;
+        font-weight: 500;
+        transition: background 0.3s;
     }
 
     .modal-footer button:hover {
-        background-color: #45a049;
+        background-color: #764ba2;
     }
 
     .student-image {
         max-width: 150px;
         max-height: 150px;
         margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
 
-    /* Add borders to the table rows in the modal */
     .result-modal table {
         width: 100%;
         border-collapse: collapse;
@@ -71,62 +178,163 @@
         margin-bottom: 1.1rem;
     }
 
-    .result-modal table td, .result-modal table th {
+    .result-modal table td {
         padding: 10px;
-        border: 1px solid #ddd; /* Light gray border for the table cells */
+        border: 1px solid #ddd;
         text-align: left;
     }
 
-    .result-modal table tr:nth-child(even) {
-        background-color: #f9f9f9; /* Slightly darker background for even rows */
+    .result-modal table td:first-child {
+        background-color: #f9f9f9;
+        font-weight: 600;
+        color: #667eea;
+        width: 40%;
     }
 
     .result-modal table tr:hover {
-        background-color: #f1f1f1; /* Hover effect for rows */
+        background-color: #f1f1f1;
     }
 
-    .result-modal table th {
-        background-color: #4CAF50;
-        color: white;
-        text-align: left;
+    /* Recent Scans Section */
+    .recent-scans {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .recent-scans h3 {
+        color: #667eea;
+        margin-bottom: 1rem;
+        font-size: 1.3rem;
+    }
+
+    .scan-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+        transition: background 0.3s;
+    }
+
+    .scan-item:hover {
+        background-color: #f9f9f9;
+    }
+
+    .scan-item:last-child {
+        border-bottom: none;
+    }
+
+    .scan-time {
+        color: #999;
+        font-size: 0.9rem;
+        min-width: 100px;
+    }
+
+    .scan-info {
+        flex: 1;
+        margin-left: 1rem;
+    }
+
+    .scan-name {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .scan-course {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: #999;
+    }
+
+    .empty-state i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    @media (max-width: 768px) {
+        .welcome-section h1 {
+            font-size: 1.8rem;
+        }
+
+        #reader {
+            height: 300px;
+        }
     }
 </style>
 
 <script src="{{ url_for('static', filename='js/qrcode.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<div class='w3-container w3-Cyan w3-margin-bottom'>
-    <h3 class="w3-left w3-margin-left w3-margin-top" style="color: white;">{{ pagetitle }}</h3>
+<!-- Welcome Section -->
+<div class="welcome-section">
+    <h1><i class="fas fa-qrcode"></i> Attendance Scanner</h1>
+    <p>Point your camera at a QR code to mark attendance</p>
 </div>
 
-<div class="scanner-container">
-    <h2>Scan</h2>
-    <div id="reader"></div>
+<!-- Instructions -->
+<div class="instructions">
+    <h3><i class="fas fa-info-circle"></i> How to Use</h3>
+    <ol>
+        <li>Position your device camera facing a student's QR code</li>
+        <li>The system will automatically scan and recognize the code</li>
+        <li>Student information will appear for confirmation</li>
+        <li>Attendance will be marked when you close the modal</li>
+    </ol>
 </div>
 
+<!-- Scanner Section -->
+<div class="scanner-wrapper">
+    <div class="scanner-status">
+        <span class="status-indicator"></span>
+        <span>Scanner Active</span>
+    </div>
+    <div class="scanner-container">
+        <div id="reader"></div>
+    </div>
+</div>
+
+<!-- Recent Scans Section -->
+<div class="recent-scans">
+    <h3><i class="fas fa-history"></i> Recent Attendance (Last 5)</h3>
+    <div id="recent-scans-list">
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>No recent scans yet</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
 <div class="modal-overlay" id="modal-overlay"></div>
 <div class="result-modal" id="result-modal">
-    <h3>Student Data</h3>
+    <h3><i class="fas fa-check-circle" style="color: #28a745;"></i> Student Found</h3>
     <img id="modal-image" class="student-image" src="" alt="Student Image">
     <table>
-        <tr><td><strong>IDNO:</strong></td><td id="modal-idno"></td></tr>
-        <tr><td><strong>LastName:</strong></td><td id="modal-lastname"></td></tr>
-        <tr><td><strong>FirstName:</strong></td><td id="modal-firstname"></td></tr>
+        <tr><td><strong>ID NO:</strong></td><td id="modal-idno"></td></tr>
+        <tr><td><strong>Last Name:</strong></td><td id="modal-lastname"></td></tr>
+        <tr><td><strong>First Name:</strong></td><td id="modal-firstname"></td></tr>
         <tr><td><strong>Course:</strong></td><td id="modal-course"></td></tr>
         <tr><td><strong>Level:</strong></td><td id="modal-level"></td></tr>
     </table>
     <div class="modal-footer">
-        <button onclick="closeModal()">Close</button>
+        <button onclick="closeModal()"><i class="fas fa-check"></i> Confirm & Continue</button>
     </div>
 </div>
 
 <script>
-const qrCodeResult = document.getElementById('qr-result');
 const html5QrCode = new Html5Qrcode("reader");
 const modalOverlay = document.getElementById("modal-overlay");
 const resultModal = document.getElementById("result-modal");
 
 let isScannerActive = true;
+let recentScans = [];
 
 function showModal(data) {
     document.getElementById('modal-idno').innerText = data.idno || 'N/A';
@@ -135,7 +343,7 @@ function showModal(data) {
     document.getElementById('modal-course').innerText = data.course || 'N/A';
     document.getElementById('modal-level').innerText = data.level || 'N/A';
     
-    document.getElementById('modal-image').src = data.image || '';  // Set the image source
+    document.getElementById('modal-image').src = data.image || '';
     
     modalOverlay.style.display = "block";
     resultModal.style.display = "block";
@@ -144,6 +352,9 @@ function showModal(data) {
         stopQRCodeScanner();
         isScannerActive = false;
     }
+
+    // Add to recent scans
+    addToRecentScans(data);
 }
 
 function closeModal() {
@@ -153,12 +364,55 @@ function closeModal() {
     startQRCodeScanner(); 
 }
 
+function addToRecentScans(data) {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
+    
+    const scanItem = {
+        time: timeString,
+        name: `${data.firstname} ${data.lastname}`,
+        course: data.course,
+        idno: data.idno
+    };
+
+    recentScans.unshift(scanItem);
+    if (recentScans.length > 5) {
+        recentScans.pop();
+    }
+
+    updateRecentScansDisplay();
+}
+
+function updateRecentScansDisplay() {
+    const listDiv = document.getElementById('recent-scans-list');
+    
+    if (recentScans.length === 0) {
+        listDiv.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>No recent scans yet</p>
+            </div>
+        `;
+        return;
+    }
+
+    listDiv.innerHTML = recentScans.map(scan => `
+        <div class="scan-item">
+            <span class="scan-time"><i class="fas fa-clock"></i> ${scan.time}</span>
+            <div class="scan-info">
+                <div class="scan-name">${scan.name}</div>
+                <div class="scan-course">${scan.course} • ID: ${scan.idno}</div>
+            </div>
+        </div>
+    `).join('');
+}
 
 function onScanSuccess(decodedText, decodedResult) {
     fetchStudentData(decodedText);
 }
 
 function onScanFailure(error) {
+    // Silent failure - scanner continuously tries
 }
 
 function startQRCodeScanner() {
@@ -194,9 +448,10 @@ function fetchStudentData(idno) {
 
             Swal.fire({
                 icon: 'error',
-                title: 'Oops...',
-                text: 'Student not found. Please check the ID number.',
-                confirmButtonText: 'OK'
+                title: 'Student Not Found',
+                text: 'The scanned ID does not exist in the system.',
+                confirmButtonText: 'Try Again',
+                confirmButtonColor: '#667eea'
             }).then(() => {
                 startQRCodeScanner();
             });
@@ -205,13 +460,20 @@ function fetchStudentData(idno) {
         }
     })
     .then(data => {
-        if (data) {
+        if (data && data.idno) {
             showModal(data);
         }
     })
-    .catch(error => console.error('Error fetching student data:', error));
+    .catch(error => {
+        console.error('Error fetching student data:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'An error occurred while fetching student data.',
+            confirmButtonColor: '#667eea'
+        });
+    });
 }
-
 </script>
 
 {% endblock %}

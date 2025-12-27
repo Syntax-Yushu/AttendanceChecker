@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from dbhelper import *
 import os
 import pyqrcode
+import base64
 
 routes = Blueprint('routes', __name__)
 
@@ -123,24 +124,29 @@ def create_student():
         if not all([idno, lastname, firstname, course, level]):
             return redirect(url_for('routes.create_student'))
 
-        if get_user(idno):
+        # Check if student already exists
+        if get_student_by_id(idno):
             return redirect(url_for('routes.create_student'))
 
         try:
+            image_path = None
             if student_image_data:
                 image_data = student_image_data.split(',')[1]
                 image_path = os.path.join(image_upload, f"{idno}.png")
                 with open(image_path, 'wb') as img_file:
                     img_file.write(base64.b64decode(image_data))
 
-            qr_data = idno
             qr_path = os.path.join(qrcode_upload, f"{idno}.svg")
-            qr = pyqrcode.create(qr_data)
+            qr = pyqrcode.create(idno)
             qr.svg(qr_path, scale=10)
 
+            # Add student to database
             if add_record('students', idno=idno, lastname=lastname, firstname=firstname, course=course, level=level, image=image_path, qrcode=qr_path):
                 return redirect(url_for('routes.list_students'))
+            else:
+                return redirect(url_for('routes.create_student'))
         except Exception as e:
+            print(f"Error creating student: {e}")
             return redirect(url_for('routes.create_student'))
 
     return render_template('addstudent.html', pagetitle="Add Student")

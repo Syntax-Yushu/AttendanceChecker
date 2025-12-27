@@ -1,101 +1,422 @@
-<div class="w3-padding w3-blue">
-    <div>
-        <h3 class="pagetitle">{{ pagetitle }}</h3>
-    </div>
-    <div style="display: flex; align-items: center; justify-content: right; gap: 3rem;" class="nav">
-        <a href="/students" id="view-students" class="custom-link">Student List</a>
-        <a href="/viewstudent" id="view-attendance" class="custom-link">Attendance</a>
-        <a href="/addstudent" id="add-student" class="custom-link">Add Student</a>
-        <a href="/logout" id="log" class="custom-link">Logout</a>
-    </div>
-</div>
-
-<style>
-    .nav a {
-        text-decoration: none;
-        font-size: 18px;
-        color: white;
-        padding: 10px 20px;
-        border-radius: 5px;
-        transition: background-color 0.3s ease, color 0.3s ease;
-    }
-
-    .nav a:hover {
-        background-color: #d9534f; /* Red color */
-        color: #fff;
-    }
-
-    #timestamp {
-        text-align: center;
-        margin: 20px 0;
-        font-size: 18px;
-        font-weight: bold;
-    }
-
-    .attendancecard {
-        margin-top: 20px;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 20px 0;
-        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    table th, table td {
-        padding: 12px 15px;
-        text-align: center;
-        border: 1px solid #ddd;
-    }
-
-    table th {
-        background-color: green;  
-        color: white;
-    }
-
-    table tbody tr {
-        background-color: #ffffff;
-    }
-
-    table tbody tr td {
-        font-size: 16px;
-    }
-</style>
-
 {% extends 'base.html' %}
 
 {% block content %}
-<div id="timestamp" class="w3-right w3-margin-right w3-red"></div>
 
-<div class="details">
-    <div class="attendancecard" style="padding: 0rem 3%;">
-        <table class="attendanceTable w3-table-all">
-            <thead>
-                <tr>
-                    <th>ID Number</th>
-                    <th>Lastname</th>
-                    <th>Firstname</th>
-                    <th>Course</th>
-                    <th>Level</th>
-                    <th class="w3-center">Time Attended</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for record in data %}
-                    <tr>
-                        <td>{{ record.idno }}</td>
-                        <td>{{ record.lastname }}</td>
-                        <td>{{ record.firstname }}</td>
-                        <td>{{ record.course }}</td>
-                        <td>{{ record.level }}</td>
-                        <td class="w3-center">{{ record.time_attended }}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<style>
+    .attendance-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .attendance-header h2 {
+        margin: 0 0 1rem 0;
+        font-size: 1.8rem;
+    }
+
+    .attendance-header p {
+        margin: 0;
+        opacity: 0.95;
+    }
+
+    .stats-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        text-align: center;
+        border-top: 4px solid #667eea;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #667eea;
+        margin: 0.5rem 0;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stat-icon {
+        font-size: 2rem;
+        color: #667eea;
+        margin-bottom: 0.5rem;
+    }
+
+    .controls-section {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .search-box {
+        flex: 1;
+        min-width: 250px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background-color: #f5f5f5;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s;
+    }
+
+    .search-box:focus-within {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .search-box input {
+        flex: 1;
+        border: none;
+        background: none;
+        outline: none;
+        font-size: 1rem;
+    }
+
+    .date-range {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .date-range input {
+        padding: 0.6rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 6px;
+        transition: all 0.3s;
+    }
+
+    .date-range input:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+
+    .export-btn {
+        padding: 0.6rem 1.2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .export-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .attendance-table {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .attendance-table table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .attendance-table th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.3s;
+    }
+
+    .attendance-table th:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    .attendance-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .attendance-table tbody tr {
+        transition: all 0.3s;
+    }
+
+    .attendance-table tbody tr:hover {
+        background-color: #f9f9f9;
+    }
+
+    .student-id {
+        font-weight: 600;
+        color: #667eea;
+    }
+
+    .time-badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #999;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+        padding: 1rem;
+    }
+
+    .pagination button, .pagination span {
+        padding: 0.6rem 0.9rem;
+        border: 1px solid #ddd;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .pagination button:hover, .pagination button.active {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+
+    .pagination span {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+        .attendance-header {
+            text-align: center;
+        }
+
+        .controls-section {
+            flex-direction: column;
+        }
+
+        .search-box, .date-range, .export-btn {
+            width: 100%;
+        }
+
+        .date-range {
+            flex-direction: column;
+        }
+
+        .stat-card {
+            min-width: 150px;
+        }
+
+        .attendance-table {
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<!-- Header -->
+<div class="attendance-header">
+    <h2><i class="fas fa-chart-bar"></i> Attendance Records</h2>
+    <p>View and manage student attendance history</p>
+</div>
+
+<!-- Statistics -->
+<div class="stats-section">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+        <div class="stat-number" id="totalPresent">{{ data|length }}</div>
+        <div class="stat-label">Total Present</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-number" id="uniqueStudents">0</div>
+        <div class="stat-label">Unique Students</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+        <div class="stat-number" id="todayPresent">0</div>
+        <div class="stat-label">Today's Attendance</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-percent"></i></div>
+        <div class="stat-number" id="attendanceRate">0%</div>
+        <div class="stat-label">Attendance Rate</div>
     </div>
 </div>
 
+<!-- Controls -->
+<div class="controls-section">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Search by name or ID..."
+            onkeyup="filterTable()"
+        >
+    </div>
+    <div class="date-range">
+        <input type="date" id="startDate" onchange="filterTable()" title="Start Date">
+        <span style="color: #999;">to</span>
+        <input type="date" id="endDate" onchange="filterTable()" title="End Date">
+    </div>
+    <button class="export-btn" onclick="exportToCSV()">
+        <i class="fas fa-download"></i> Export CSV
+    </button>
+</div>
+
+<!-- Attendance Table -->
+<div class="attendance-table">
+    {% if data %}
+    <table id="attendanceTable">
+        <thead>
+            <tr>
+                <th><i class="fas fa-sort"></i> ID Number</th>
+                <th><i class="fas fa-sort"></i> Last Name</th>
+                <th><i class="fas fa-sort"></i> First Name</th>
+                <th><i class="fas fa-sort"></i> Course</th>
+                <th><i class="fas fa-sort"></i> Level</th>
+                <th><i class="fas fa-sort"></i> Time Attended</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in data %}
+            <tr class="attendance-row" data-date="{{ record.time_attended[:10] if record.time_attended else '' }}">
+                <td class="student-id">{{ record.idno }}</td>
+                <td>{{ record.lastname }}</td>
+                <td>{{ record.firstname }}</td>
+                <td>{{ record.course }}</td>
+                <td>{{ record.level }}</td>
+                <td>
+                    <span class="time-badge">
+                        <i class="fas fa-clock"></i> {{ record.time_attended if record.time_attended else 'N/A' }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h3>No Attendance Records</h3>
+        <p>No students have been scanned yet</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Calculate statistics
+    function updateStats() {
+        const rows = Array.from(document.querySelectorAll('.attendance-row'));
+        const visibleRows = rows.filter(row => row.style.display !== 'none');
+        const uniqueIds = new Set(visibleRows.map(row => row.cells[0].textContent));
+        
+        document.getElementById('totalPresent').textContent = visibleRows.length;
+        document.getElementById('uniqueStudents').textContent = uniqueIds.size;
+
+        // Today's attendance
+        const today = new Date().toISOString().split('T')[0];
+        const todayRows = visibleRows.filter(row => row.getAttribute('data-date') === today);
+        document.getElementById('todayPresent').textContent = todayRows.length;
+
+        // Calculate rate
+        const totalStudents = Array.from(document.querySelectorAll('.attendance-row')).length;
+        const rate = totalStudents > 0 ? Math.round((visibleRows.length / totalStudents) * 100) : 0;
+        document.getElementById('attendanceRate').textContent = rate + '%';
+    }
+
+    function filterTable() {
+        const searchInput = document.getElementById('searchInput').value.toLowerCase();
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        const rows = document.querySelectorAll('.attendance-row');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const date = row.getAttribute('data-date');
+            
+            const searchMatch = text.includes(searchInput);
+            const dateMatch = (!startDate || date >= startDate) && (!endDate || date <= endDate);
+            
+            row.style.display = (searchMatch && dateMatch) ? '' : 'none';
+        });
+
+        updateStats();
+    }
+
+    function exportToCSV() {
+        const table = document.getElementById('attendanceTable');
+        if (!table) {
+            alert('No data to export');
+            return;
+        }
+
+        let csv = 'ID Number,Last Name,First Name,Course,Level,Time Attended\n';
+        const rows = table.querySelectorAll('tbody tr');
+        
+        rows.forEach(row => {
+            if (row.style.display !== 'none') {
+                const cells = row.querySelectorAll('td');
+                const rowData = Array.from(cells).map(cell => 
+                    '"' + cell.textContent.trim().replace(/"/g, '""') + '"'
+                ).join(',');
+                csv += rowData + '\n';
+            }
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `attendance_${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    }
+
+    // Initialize stats
+    updateStats();
+</script>
 
 {% endblock %}
